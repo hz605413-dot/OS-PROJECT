@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OS Project | Deadlock Simulator Dashboard</title>
+<style>
+:root{--bg:#eef4f7;--surface:#fff;--ink:#173042;--muted:#607887;--line:#d8e5eb;--accent:#087f8c;--accent2:#34b6a5;--green:#16764d;--amber:#a56508;--red:#b43d4c;--shadow:0 8px 26px rgba(19,54,75,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",Arial,sans-serif}
+.wrap{max-width:1500px;margin:auto;padding:32px 22px 70px}.hero{padding:28px;border-radius:24px;background:linear-gradient(120deg,#103b52,#087f8c 62%,#34b6a5);color:white;box-shadow:var(--shadow);margin-bottom:22px}.hero h1{margin:0;font-size:clamp(27px,4vw,42px)}.hero p{margin:7px 0 20px;color:#d8f3f3}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px}.button{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 15px;border-radius:12px;font-weight:700;cursor:pointer}.button.primary{background:#fff;color:var(--accent)}.statusline{margin:15px 0;padding:12px 15px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.metric-card,.panel,.task{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.metric-card{padding:18px}.metric-label{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}.metric-number{font-size:30px;font-weight:800;margin:6px 0 10px}.track{height:9px;border-radius:99px;background:#e8f0f4;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px}.mini{font-size:12px;color:var(--muted);margin-top:7px}.teamgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}.membercard{display:flex;gap:13px;align-items:center}.avatar{width:44px;height:44px;border-radius:14px;background:#e1f4f2;color:var(--accent);display:grid;place-items:center;font-weight:900}
+.panel{padding:20px;margin-top:22px}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.panelhead h2{margin:0;font-size:20px}.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:17px}.phase{border:1px solid var(--line);border-radius:15px;padding:13px;text-align:center;background:#f9fcfd;cursor:pointer}.phase.selected{border-color:var(--accent);background:#e9f7f7}.phase .num{width:36px;height:36px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:#e7eef2;font-weight:800}.phase.complete .num{background:#d8f5e5;color:var(--green)}.phase.active .num{background:#d6f0ef;color:var(--accent)}.phase-name{font-size:13px;font-weight:700}.phase-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.controls input,.controls select{border:1px solid var(--line);background:white;padding:11px 13px;border-radius:12px;color:var(--ink);min-width:150px}.controls input[type=search]{flex:1;min-width:220px}.pillrow{display:flex;flex-wrap:wrap;gap:8px}.pill{border:1px solid var(--line);background:white;color:var(--muted);padding:8px 13px;border-radius:999px;font-weight:700;cursor:pointer}.pill.on{background:var(--accent);color:white;border-color:var(--accent)}
+.task{padding:18px;margin:12px 0;display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap}.task-main{flex:1;min-width:260px}.task-title{font-weight:800;font-size:17px;margin-bottom:6px}.desc{color:var(--muted);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.tag{font-size:12px;padding:5px 9px;border-radius:999px;background:#eef3f6;color:#526a79}.tag.done{background:#dff5e9;color:#14754a}.tag.progress{background:#fff0d9;color:#92570a}.tag.todo{background:#eceef7}.task-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-left:auto}.task-select{border:1px solid var(--line);padding:10px 13px;border-radius:999px;background:#eef4fa;color:var(--ink);font:inherit;min-width:140px;cursor:pointer}.task-select.status-Done{background:#dff5e9;color:#14754a}.task-select.status-In-Progress{background:#fff0d9;color:#92570a}.task-select.status-Todo{background:#eceef7;color:#59627d}.remove-task{border:0;background:transparent;color:var(--muted);font-size:22px;cursor:pointer;padding:5px 9px}.empty{text-align:center;padding:40px;color:var(--muted)}.footnote{font-size:12px;color:var(--muted);margin-top:12px}
+@media(max-width:950px){.metrics{grid-template-columns:repeat(2,1fr)}.phases{grid-template-columns:repeat(3,1fr)}}@media(max-width:600px){.wrap{padding:18px 12px}.metrics,.teamgrid{grid-template-columns:1fr}.phases{grid-template-columns:repeat(2,1fr)}.task{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<h1>⚙️ OS Project · Deadlock Simulator</h1>
+<p>Interactive Resource Allocation Graph Visualizer &amp; Analyzer · Team Command Center</p>
+<div class="toolbar"><button class="button primary" onclick="refreshIssues()">↻ Refresh live data</button><button class="button" onclick="resetDashboard()">Reset dashboard view</button></div>
+</header>
+<div id="message" class="statusline">Dashboard is ready. Click Refresh live data to load GitHub Issues.</div>
+<div id="metrics" class="metrics"></div><div id="team" class="teamgrid"></div>
+<section class="panel"><div class="panelhead"><h2>Project roadmap</h2><span id="phaseSummary" class="mini"></span></div><div class="phases" id="phaseTracker"></div></section>
+<section class="panel"><div class="panelhead"><h2>Task explorer</h2><span class="mini" id="resultCount"></span></div>
+<div class="controls"><input id="search" type="search" placeholder="Search tasks or descriptions…" oninput="renderTasks()"><select id="statusFilter" onchange="renderTasks()"><option value="All">All statuses</option><option>Todo</option><option>In Progress</option><option>Done</option></select><select id="memberFilter" onchange="renderTasks()"><option value="All">All members / assignees</option><option>HASSAN</option><option>NASREEN</option><option>DUA</option><option>GITHUB ASSIGNEE</option><option>UNASSIGNED</option></select></div>
+<div class="pillrow" id="quickFilters"></div><div id="taskSections"></div>
+<p class="footnote">Issue titles and descriptions are loaded from GitHub. Statuses are saved locally in this browser. The × hides a task only in this browser view.</p></section>
+</div>
+<script>
+// 1) SET YOUR REPOSITORY HERE. Replace OWNER if needed.
+const REPO_OWNER = "hz605413-dot";
+const REPO_NAME = "OS-PROJECT";
+const GITHUB_ISSUES_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/issues?state=open&per_page=100`;
+
+// 2) The six phases and three team members used by the task plan.
+const members = ["HASSAN", "NASREEN", "DUA"];
+const phases = ["Phase 1 - Setup", "Phase 2 - Algorithms", "Phase 3 - UI", "Phase 4 - Recovery", "Phase 5 - Testing", "Phase 6 - Deliverables"];
+// Map the actual category labels used in OS-PROJECT to roadmap phases.
+const categoryLabelToIndex = {
+  "set up": 0, "setup": 0, "phase 1 - setup": 0,
+  "algorithm": 1, "algorithms": 1, "phase 2 - algorithms": 1,
+  "ui": 2, "phase 3 - ui": 2,
+  "recovery": 3, "phase 4 - recovery": 3,
+  "testing": 4, "phase 5 - testing": 4,
+  "deliverable": 5, "deliverables": 5, "phase 6 - deliverables": 5
+};
+
+// 3) Dashboard tasks are populated from GitHub Issues when Refresh is clicked.
+let tasks = [];
+let overrides = JSON.parse(localStorage.getItem("osDeadlockOverrides") || "{}");
+let hidden = JSON.parse(localStorage.getItem("osDeadlockHidden") || "[]");
+let phaseFilter = null;
+
+// 4) Status is kept in local browser storage, independently of GitHub issue labels.
+function getStatus(task) { return overrides[task.id]?.status || "Todo"; }
+function completedCount(list) { return list.filter(task => getStatus(task) === "Done").length; }
+function percentComplete(list) { return list.length ? Math.round(completedCount(list) / list.length * 100) : 0; }
+
+function renderMetrics() {
+  const completed = completedCount(tasks), percent = percentComplete(tasks);
+  const inProgress = tasks.filter(task => getStatus(task) === "In Progress").length;
+  const todo = tasks.filter(task => getStatus(task) === "Todo").length;
+  document.getElementById("metrics").innerHTML = [
+    ["Completion", percent + "%", `${completed} of ${tasks.length} tasks complete`, percent],
+    ["In Progress", inProgress, "Tasks actively underway", null],
+    ["To Do", todo, "Tasks not yet completed", null],
+    ["Total tasks", tasks.length, "GitHub issues loaded", null]
+  ].map(card => `<div class="metric-card"><div class="metric-label">${card[0]}</div><div class="metric-number">${card[1]}</div>${card[3] !== null ? `<div class="track"><div class="fill" style="width:${card[3]}%"></div></div>` : ""}<div class="mini">${card[2]}</div></div>`).join("");
+
+  document.getElementById("team").innerHTML = members.map(member => {
+    const memberTasks = tasks.filter(task => task.member === member);
+    return `<div class="metric-card membercard"><div class="avatar">${member[0]}</div><div style="flex:1"><div class="metric-label">${member}</div><div class="metric-number">${completedCount(memberTasks)} / ${memberTasks.length}</div><div class="track"><div class="fill" style="width:${percentComplete(memberTasks)}%"></div></div><div class="mini">${percentComplete(memberTasks)}% complete</div></div></div>`;
+  }).join("");
+}
+
+function renderPhases() {
+  const phaseTasks = phases.map((_, index) => tasks.filter(task => task.phase === index));
+  const fullyComplete = phaseTasks.filter(list => list.length && completedCount(list) === list.length).length;
+  document.getElementById("phaseSummary").textContent = `${fullyComplete} of ${phases.length} phases fully complete`;
+  document.getElementById("phaseTracker").innerHTML = phases.map((phaseName, index) => {
+    const list = phaseTasks[index], finished = completedCount(list);
+    const state = list.length && finished === list.length ? "complete" : list.some(task => getStatus(task) === "In Progress") ? "active" : "";
+    return `<div class="phase ${state} ${phaseFilter === index ? "selected" : ""}" onclick="togglePhase(${index})"><div class="num">${state === "complete" ? "✓" : index + 1}</div><div class="phase-name">${phaseName}</div><div class="phase-sub">${finished}/${list.length} done · ${percentComplete(list)}%</div></div>`;
+  }).join("");
+}
+
+function renderQuickFilters() {
+  document.getElementById("quickFilters").innerHTML = `<button class="pill ${phaseFilter === null ? "on" : ""}" onclick="togglePhase(null)">All phases</button>` + phases.map((phaseName, index) => `<button class="pill ${phaseFilter === index ? "on" : ""}" onclick="togglePhase(${index})">${phaseName}</button>`).join("");
+}
+
+function renderTasks() {
+  const query = (document.getElementById("search").value || "").toLowerCase();
+  const statusFilter = document.getElementById("statusFilter").value;
+  const memberFilter = document.getElementById("memberFilter").value;
+  const visibleTasks = tasks.filter(task => !hidden.includes(task.id)).filter(task =>
+    (phaseFilter === null || task.phase === phaseFilter) &&
+    (statusFilter === "All" || getStatus(task) === statusFilter) &&
+    (memberFilter === "All" || task.member === memberFilter || (memberFilter === "GITHUB ASSIGNEE" && task.assignees.length > 0) || (memberFilter === "UNASSIGNED" && task.assignees.length === 0 && task.member === "UNASSIGNED")) &&
+    (task.title + " " + task.description).toLowerCase().includes(query));
+
+  document.getElementById("resultCount").textContent = `Showing ${visibleTasks.length} of ${tasks.length} tasks`;
+  document.getElementById("taskSections").innerHTML = visibleTasks.length ? visibleTasks.map(task => {
+    const status = getStatus(task);
+    return `<article class="task"><div class="task-main"><div class="task-title">#${task.issueNumber} · ${escapeHTML(task.title)}</div><div class="desc">${escapeHTML(task.description)}</div><div class="tags"><span class="tag ${status === "Done" ? "done" : status === "In Progress" ? "progress" : "todo"}">${status}</span><span class="tag">Team: ${task.member === "UNASSIGNED" ? "Not team-labelled" : task.member}</span><span class="tag">GitHub: ${task.assignees.length ? escapeHTML(task.assignees.join(", ")) : "Unassigned"}</span><span class="tag">${phases[task.phase] || "Unlabelled phase"}</span><span class="tag">Category: ${escapeHTML(task.category)}</span><a class="tag" href="${task.url}" target="_blank" rel="noopener">Open GitHub issue ↗</a></div></div><div class="task-controls"><select class="task-select status-${status.replace(" ", "-")}" aria-label="Task status" onchange="setStatus(${task.id},this.value)"><option ${status === "Todo" ? "selected" : ""}>Todo</option><option ${status === "In Progress" ? "selected" : ""}>In Progress</option><option ${status === "Done" ? "selected" : ""}>Done</option></select><button class="remove-task" title="Hide task" onclick="hideTask(${task.id})">×</button></div></article>`;
+  }).join("") : `<div class="empty">No matching tasks.</div>`;
+}
+
+// 5) Load issues from the public GitHub repository and interpret labels.
+async function refreshIssues() {
+  const message = document.getElementById("message");
+  message.textContent = "Loading GitHub Issues…";
+  try {
+    const response = await fetch(GITHUB_ISSUES_URL, {headers: {"Accept": "application/vnd.github+json"}});
+    if (!response.ok) throw new Error(`GitHub returned HTTP ${response.status}. Check the owner and repository name.`);
+    const issues = await response.json();
+    // Pull requests also appear in the Issues API, so exclude them.
+    const realIssues = issues.filter(issue => !issue.pull_request);
+    tasks = realIssues.map(issue => {
+      const labelNames = issue.labels.map(label => (typeof label === "string" ? label : label.name).toLowerCase());
+      const phaseLabel = labelNames.find(label => categoryLabelToIndex[label] !== undefined);
+     const usernameToMember = {
+  "hz605413-dot": "HASSAN",
+  "nain1706": "NASREEN",
+  "duacodes": "DUA"
+};
+const memberLabel = (issue.assignees || []).map(a => usernameToMember[a.login.toLowerCase()]).find(Boolean)
+  || members.find(member => labelNames.includes(member.toLowerCase()))
+  || "UNASSIGNED";
+      const categoryLabel = labelNames.find(label => categoryLabelToIndex[label] !== undefined);
+      const assigneeNames = (issue.assignees || []).map(a => a.login);
+      const phase = categoryLabel === undefined ? -1 : categoryLabelToIndex[categoryLabel];
+      return {id: issue.id, issueNumber: issue.number, title: issue.title,
+        description: issue.body && issue.body.trim() ? issue.body : "GitHub issue body is empty. The task title and labels are available.",
+        member: memberLabel, assignees: assigneeNames, phase, category: categoryLabel || "No category label", url: issue.html_url};
+    }).sort((a, b) => a.issueNumber - b.issueNumber);
+    renderAll();
+    message.textContent = `Live data refreshed: ${tasks.length} GitHub issues loaded from ${REPO_OWNER}/${REPO_NAME}. Status changes remain saved in this browser.`;
+  } catch (error) {
+    message.textContent = `Refresh failed: ${error.message}`;
+  }
+}
+
+function escapeHTML(text) { return String(text).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char])); }
+function saveStatuses() { localStorage.setItem("osDeadlockOverrides", JSON.stringify(overrides)); }
+function setStatus(id, value) { overrides[id] = {status:value}; saveStatuses(); renderAll(); }
+function hideTask(id) { if (!confirm("Hide this task from this browser view?")) return; hidden.push(id); localStorage.setItem("osDeadlockHidden", JSON.stringify(hidden)); renderAll(); }
+function togglePhase(index) { phaseFilter = phaseFilter === index ? null : index; renderAll(); }
+function renderAll() { renderMetrics(); renderPhases(); renderQuickFilters(); renderTasks(); }
+function resetDashboard() { phaseFilter = null; hidden = []; localStorage.removeItem("osDeadlockHidden"); document.getElementById("search").value = ""; document.getElementById("statusFilter").value = "All"; document.getElementById("memberFilter").value = "All"; renderAll(); }
+renderAll();
+</script>
+</body>
+</html>
